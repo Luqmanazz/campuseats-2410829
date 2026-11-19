@@ -92,6 +92,28 @@ The Recently Viewed feature keeps track of menu items that a user has viewed and
 
 In Week 4, I learned how custom Hooks, Context, routing, and localStorage can work together to organize a larger React application. I implemented the Recently Viewed feature using a custom Hook and localStorage, while React Router supports navigation between the application pages. I also learned to test navigation and styling in the browser, because a component can render correctly but still need adjustments to its behaviour or appearance.
 
+## Week 5: Firebase Authentication and Protected Routes
+
+**1. What is Firebase Authentication, and why is it useful in CampusEats?**
+
+Firebase Authentication allows users to register and sign in using methods such as email and password or Google. It helps CampusEats identify users and provide features that require an authenticated account.
+
+**2. What is the purpose of AuthContext and AuthProvider?**
+
+AuthProvider manages the authentication state and provides user information and authentication functions to other components. AuthContext allows components to access this information without passing props through multiple levels.
+
+**3. Why do we need Protected Routes?**
+
+Protected Routes prevent guests from accessing pages that require authentication, such as the Cart and Orders pages. If a guest tries to access these pages, they are redirected to the login page.
+
+**4. Why should cart and order data be stored separately for each user?**
+
+Using a separate localStorage key based on each user's Firebase UID prevents different users from sharing the same cart and order information. It also allows the same user to access their saved cart again after logging in.
+
+**My reflection**
+
+In Week 5, I learned how to integrate Firebase Authentication into CampusEats and manage user authentication using React Context. I implemented email and password registration, login, Google sign-in, and logout. I also used Protected Routes to restrict access to the Cart and Orders pages. During testing, I discovered that using a shared localStorage key could cause different users to share cart data. I improved the CartProvider by using separate storage keys based on each user's UID. This helped me understand the importance of managing user-specific data and testing authentication behaviour with different accounts.
+
 ## Overall Reflection
 
-Across Weeks 1 to 4, I progressed from understanding basic React components to building a multi-page CampusEats application with shared state and browser storage. The most important lesson for me was to break the application into smaller components and keep data, reusable logic, and presentation organized. I also learned that AI suggestions should not be copied blindly. I need to compare them with the assignment requirements, check the actual project code, run the application, and test the features in the browser.
+Across Weeks 1 to 5, I progressed from understanding basic React components to developing a multi-page CampusEats application with shared state, browser storage, routing, and Firebase Authentication. I learned how to organize code using reusable components and custom Hooks, manage application data through Context, and protect pages that require users to sign in. One important lesson was understanding how to separate data for different users using their Firebase UID. I also learned that AI suggestions should not be copied blindly. I need to compare them with the assignment requirements, check the actual project code, run the application, and test the features in the browser.
