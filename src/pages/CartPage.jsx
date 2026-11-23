@@ -1,48 +1,52 @@
 
-// Import hook navigasi supaya pengguna boleh dihantar ke halaman pesanan selepas checkout.
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
-// useCart menyediakan data troli dan fungsi untuk mengubahnya.
 import { useCart } from '../hooks/useCart.js'
-// Import komponen bagi setiap item troli dan borang checkout.
+import { useAuth } from '../hooks/useAuth.js'
+import { placeOrders } from '../services/orders.js'
 import CartItem from '../components/CartItem.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
 
-// Halaman ini memaparkan troli dan mengurus aliran penghantaran pesanan.
 function CartPage() {
-  // Ambil state dan fungsi troli daripada context melalui hook.
   const {
     cart,
     total,
     changeQty,
     removeFromCart,
-    placeOrder,
+    clearCart,
   } = useCart()
 
-  // Sediakan fungsi untuk berpindah ke halaman pesanan.
+  const { user } = useAuth()
   const navigate = useNavigate()
+  const [error, setError] = useState('')
 
-  // Buat pesanan jika troli mengandungi item, kemudian buka halaman pesanan.
-  function handlePlaceOrder(details) {
-    // Elakkan pesanan kosong.
-    if (cart.length === 0) {
+  async function handlePlaceOrder(details) {
+    if (cart.length === 0 || !user) {
       return
     }
 
-    placeOrder(details)
-    navigate('/orders')
+    setError('')
+
+    try {
+      await placeOrders(user, cart, details)
+      clearCart()
+      navigate('/orders')
+    } catch (err) {
+      console.error('Failed to place order:', err)
+      setError('Failed to place your order. Please try again.')
+    }
   }
 
-  // Paparkan kandungan troli atau mesej jika troli kosong.
   return (
     <section>
       <h2>Your Cart</h2>
 
-      {/* Pilih paparan berdasarkan sama ada troli mempunyai item. */}
+      {error && <p role="alert">{error}</p>}
+
       {cart.length === 0 ? (
         <p>Your cart is empty. Add some food first!</p>
       ) : (
         <>
-          {/* Paparkan setiap item dan sambungkan kawalan kuantitinya kepada fungsi troli. */}
           <ul className="cart-list">
             {cart.map((line) => (
               <CartItem
@@ -54,15 +58,16 @@ function CartPage() {
             ))}
           </ul>
 
-          {/* Paparkan jumlah keseluruhan dan borang untuk membuat pesanan. */}
           <h3>Total: RM {total.toFixed(2)}</h3>
 
-          <CheckoutForm onPlaceOrder={handlePlaceOrder} />
+          <CheckoutForm
+            defaultName={user?.displayName ?? ''}
+            onPlaceOrder={handlePlaceOrder}
+          />
         </>
       )}
     </section>
   )
 }
 
-// Export supaya halaman troli boleh digunakan dalam konfigurasi laluan.
 export default CartPage

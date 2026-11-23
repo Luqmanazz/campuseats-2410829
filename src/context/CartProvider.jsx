@@ -7,19 +7,14 @@ import { useAuth } from '../hooks/useAuth.js'
 export function CartProvider({ children }) {
   const { user, loading } = useAuth()
 
-  // Setiap pengguna mempunyai troli dan sejarah pesanan sendiri.
+  // Each user has their own cart.
   const cartKey = user?.uid
     ? `ce-cart-${user.uid}`
     : 'ce-cart-guest'
 
-  const ordersKey = user?.uid
-    ? `ce-orders-${user.uid}`
-    : 'ce-orders-guest'
-
   const [cart, setCart] = useLocalStorage(cartKey, [])
-  const [orders, setOrders] = useLocalStorage(ordersKey, [])
 
-  // Tambah produk ke dalam troli.
+  // Add product to cart.
   function addToCart(item) {
     setCart((previousCart) => {
       const existingItem = previousCart.find(
@@ -38,7 +33,7 @@ export function CartProvider({ children }) {
     })
   }
 
-  // Ubah kuantiti produk dalam troli.
+  // Change product quantity.
   function changeQty(itemId, delta) {
     setCart((previousCart) =>
       previousCart
@@ -51,39 +46,25 @@ export function CartProvider({ children }) {
     )
   }
 
-  // Buang produk daripada troli.
+  // Remove product from cart.
   function removeFromCart(itemId) {
     setCart((previousCart) =>
       previousCart.filter((line) => line.item.id !== itemId)
     )
   }
 
-  // Bentuk pesanan berdasarkan kandungan troli.
-  function placeOrder(details) {
-    const order = {
-      id: `order-${Date.now()}`,
-      items: cart,
-      total: cart.reduce(
-        (sum, line) => sum + line.item.price * line.qty,
-        0
-      ),
-      ...details,
-      placedAt: new Date().toISOString(),
-    }
-
-    setOrders((previousOrders) => [...previousOrders, order])
+  // Clear cart after successful order placement.
+  function clearCart() {
     setCart([])
-
-    return order
   }
 
-  // Kira jumlah unit dalam troli.
+  // Calculate total quantity.
   const count = cart.reduce(
     (sum, line) => sum + line.qty,
     0
   )
 
-  // Kira jumlah harga semua produk.
+  // Calculate total price.
   const total = cart.reduce(
     (sum, line) => sum + line.item.price * line.qty,
     0
@@ -92,18 +73,17 @@ export function CartProvider({ children }) {
   const contextValue = useMemo(
     () => ({
       cart: user ? cart : [],
-      orders: user ? orders : [],
       count: user ? count : 0,
       total: user ? total : 0,
       addToCart,
       changeQty,
       removeFromCart,
-      placeOrder,
+      clearCart,
     }),
-    [user, cart, orders, count, total]
+    [user, cart, count, total]
   )
 
-  // Tunggu Firebase menentukan status pengguna sebelum memaparkan data troli.
+  // Wait for Firebase authentication.
   if (loading) {
     return null
   }

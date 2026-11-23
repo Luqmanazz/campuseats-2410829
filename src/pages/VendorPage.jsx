@@ -1,16 +1,21 @@
-
 // useState menyimpan teks carian yang ditaip pengguna.
 import { useState } from 'react'
+
 // useParams membaca ID vendor daripada URL semasa.
 import { useParams } from 'react-router'
-// Hook untuk memuatkan senarai vendor.
-import { useVendors } from '../hooks/useVendors.js'
+
+// Hook untuk memuatkan vendor dan menu daripada Firestore.
+import { useVendor } from '../hooks/useVendor.js'
+
 // Hook untuk menambah produk ke troli.
 import { useCart } from '../hooks/useCart.js'
+
 // Hook untuk merekod produk yang baru dilihat.
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed.js'
+
 // Komponen yang memaparkan kad menu vendor.
 import MenuList from '../components/MenuList.jsx'
+
 // Komponen status pemuatan dan ralat.
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 
@@ -18,10 +23,13 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 function VendorPage() {
   // Ambil ID vendor daripada parameter laluan, seperti /vendor/123.
   const { id } = useParams()
+
   // Muatkan vendor dan status permintaannya.
-  const { vendors, loading, error, reload } = useVendors()
+  const { vendor, menu: menuItems, loading, error } = useVendor(id)
+
   // Dapatkan fungsi untuk menambah produk ke troli.
   const { addToCart } = useCart()
+
   // Dapatkan fungsi untuk merekod produk yang dilihat.
   const { addRecentlyViewed } = useRecentlyViewed()
 
@@ -33,17 +41,12 @@ function VendorPage() {
     return <Loading />
   }
 
-  // Paparkan mesej ralat dan fungsi cuba semula jika permintaan gagal.
+  // Paparkan mesej ralat jika permintaan gagal.
   if (error) {
-    return <ErrorMessage message={error} onRetry={reload} />
+    return <ErrorMessage message={error} />
   }
 
-  // Cari vendor yang ID-nya sepadan dengan parameter URL.
-  const vendor = vendors.find(
-    (item) => String(item.id) === id
-  )
-
-  // Paparkan mesej jika ID dalam URL tidak sepadan dengan vendor yang wujud.
+  // Paparkan mesej jika vendor tidak wujud.
   if (!vendor) {
     return (
       <section>
@@ -53,12 +56,9 @@ function VendorPage() {
     )
   }
 
-  // Gunakan senarai kosong jika vendor belum mempunyai menu.
-  const menuItems = vendor.menu ?? []
-
   // Tapis item berdasarkan nama, penerangan atau kategori.
   const filteredItems = menuItems.filter((item) => {
-    // Abaikan ruang di hujung dan perbezaan huruf besar atau kecil dalam carian.
+    // Abaikan ruang di hujung dan perbezaan huruf besar atau kecil.
     const keyword = searchTerm.trim().toLowerCase()
 
     return (
@@ -68,41 +68,49 @@ function VendorPage() {
     )
   })
 
-  // Simpan item yang dilihat bersama maklumat vendor asalnya.
+  // Tambah item ke cart bersama maklumat vendor.
+  function handleAddToCart(item) {
+    addToCart({
+      ...item,
+      vendorId: vendor.id,
+      vendorName: vendor.name,
+    })
+  }
+
+  // Rekod item apabila pengguna melihat menu ke Firestore.
   function handleViewItem(item) {
     addRecentlyViewed(item, vendor.id, vendor.name)
   }
 
-  // Paparkan maklumat vendor, medan carian, dan senarai menu yang telah ditapis.
+  // Paparkan maklumat vendor, carian dan menu.
   return (
     <section>
       <h2>{vendor.name}</h2>
       <p>{vendor.location}</p>
       <p className="muted">{vendor.openHours}</p>
 
-      {/* Kawalan carian menu serta bilangan item yang sepadan. */}
-        <div className="menu-search">
+      {/* Menu search */}
+      <div className="menu-search">
         <label htmlFor="menu-search">Find your favourite food</label>
 
-        {/* Nilai input dipautkan kepada state dan dikemas kini apabila pengguna menaip. */}
         <input
-            id="menu-search"
-            type="search"
-            className="search-input"
-            placeholder="Search menu items..."
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
+          id="menu-search"
+          type="search"
+          className="search-input"
+          placeholder="Search menu items..."
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
         />
 
         <p className="muted search-count">
-            Showing {filteredItems.length} of {menuItems.length} menu items
+          Showing {filteredItems.length} of {menuItems.length} menu items
         </p>
-        </div>
+      </div>
 
-      {/* Hantar item yang telah ditapis dan fungsi tindakan kepada senarai menu. */}
+      {/* Display filtered menu items */}
       <MenuList
         items={filteredItems}
-        onAdd={addToCart}
+        onAdd={handleAddToCart}
         onView={handleViewItem}
       />
     </section>

@@ -1132,3 +1132,21 @@ a.card:hover {
   color: var(--green);
   font-size: 1rem;
 }
+
+/* Order Actions - Week 6 B5 */
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+
+.order-actions input {
+  width: auto;
+}
+
+.btn-small {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+}

@@ -114,6 +114,26 @@ Using a separate localStorage key based on each user's Firebase UID prevents dif
 
 In Week 5, I learned how to integrate Firebase Authentication into CampusEats and manage user authentication using React Context. I implemented email and password registration, login, Google sign-in, and logout. I also used Protected Routes to restrict access to the Cart and Orders pages. During testing, I discovered that using a shared localStorage key could cause different users to share cart data. I improved the CartProvider by using separate storage keys based on each user's UID. This helped me understand the importance of managing user-specific data and testing authentication behaviour with different accounts.
 
+## Week 6: Cloud Firestore and Real-Time Data
+
+**1. Explain, step by step, what happens from the moment you click Place order until the new order appears on your Orders page. Name the functions in your own code that run, and say why you never call setOrders yourself.**
+
+When I click the Place Order button, the checkout form calls `placeOrders()` from `services/orders.js`. This function groups the cart items by vendor and uses Firestore `writeBatch()` to save the orders into the `orders` collection. Each vendor gets a separate order document containing the customer details, items, total price, pickup time, and status. After the order is saved, the Orders page uses `subscribeToMyOrders()` to listen for changes in Firestore through `onSnapshot()`. When a new order is added, the listener receives the updated data and the React state is updated through the hook. I do not call `setOrders()` manually because `onSnapshot()` automatically keeps the Orders page updated whenever the data changes.
+
+**2. Why is orders a top-level collection, and why does each order copy vendorName and each item's name and price instead of storing only IDs?**
+
+The `orders` collection is a top-level collection because orders need to be managed independently from vendors and queried directly using the student's UID. This makes it easier to retrieve a student's orders without reading through every vendor's document. Each order also stores the vendor name and the item names and prices instead of only their IDs. This is useful because the menu or vendor information may change later, but the order should still show the original details and price when the customer placed it. It also makes the order document easier to read and understand in the Firestore console.
+
+**3. Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it? Paste that line.**
+
+My personal feature is Recently Viewed, which stores the user's recently viewed menu items in Firestore instead of localStorage. The data is stored in the path `recent/{uid}`, where the UID identifies the currently logged-in user. The document contains an `items` array that stores the recently viewed menu items and an `updatedAt` field that records when the data was updated. The feature uses `onSnapshot()` to listen for changes and update the Recently Viewed list automatically. The line of code that reads the data from Firestore is:
+
+```js
+setRecentItems(data.items || [])
+```
+
+This line reads the `items` array from the Firestore document and updates the Recently Viewed list displayed in the application.
+
 ## Overall Reflection
 
-Across Weeks 1 to 5, I progressed from understanding basic React components to developing a multi-page CampusEats application with shared state, browser storage, routing, and Firebase Authentication. I learned how to organize code using reusable components and custom Hooks, manage application data through Context, and protect pages that require users to sign in. One important lesson was understanding how to separate data for different users using their Firebase UID. I also learned that AI suggestions should not be copied blindly. I need to compare them with the assignment requirements, check the actual project code, run the application, and test the features in the browser.
+Across Weeks 1 to 6, I progressed from understanding basic React components to developing a multi-page CampusEats application with shared state, browser storage, Firebase Authentication, and Cloud Firestore. I learned how to organize code using reusable components and custom Hooks, manage application data through Context, and protect pages that require users to sign in. I also gained experience in storing and retrieving data from Firestore, using real-time listeners to update the application automatically, and managing orders with features such as changing pickup times and cancelling orders. One important lesson was understanding how to separate user data using their Firebase UID and how to synchronize features such as Recently Viewed across different browsers. I also learned that AI suggestions should not be copied blindly. I need to compare them with the assignment requirements, check the actual project code, run the application, and test the features in the browser.
