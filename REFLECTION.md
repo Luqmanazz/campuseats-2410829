@@ -22,6 +22,8 @@ Small components make the code easier to understand, maintain, and reuse. For ex
 
 In Week 1, I learned the basic structure of a React application and how to divide the interface into components. I understood that React encourages a declarative way of building interfaces instead of manually changing the DOM. This gave me a better foundation for developing CampusEats.
 
+---
+
 ## Week 2: Props, State and Rendering Data
 
 **1. What is the difference between props and state in React?**
@@ -43,6 +45,8 @@ When the cart state changes, React re-renders the parts of the interface that de
 **My reflection**
 
 In Week 2, I learned how to pass data using props and manage changing information using state. I applied these concepts to display vendor and menu data dynamically and to update the cart counter. I also learned that reusable components and correct CSS class names are important for keeping the interface consistent.
+
+---
 
 ## Week 3: Effects, JSON Data and Forms
 
@@ -66,6 +70,8 @@ Validation checks that required information has been entered correctly before an
 
 In Week 3, I learned how to retrieve vendor data from `public/api/vendors.json` and manage the different states involved in loading that data. I also worked on cart quantities, calculating the total price, and validating the checkout form. I found that separating data from UI code makes the project easier to maintain and understand.
 
+---
+
 ## Week 4: Custom Hooks, Context, Routing and Persistence
 
 **1. What is a custom Hook in React, and why is it useful?**
@@ -80,17 +86,19 @@ Context allows data to be shared by multiple components without passing props th
 
 React Router allows users to navigate between different pages or views in a React application without manually managing page changes. In CampusEats, routes are used for the home page, vendor menu page, cart, and order history.
 
-**4. What is the purpose of localStorage, and what should I consider when using it?**
+**4. What is the purpose of `localStorage`, and what should I consider when using it?**
 
-localStorage stores data in the browser so that it can remain available after a page refresh. In CampusEats, it is used to persist information such as cart data, orders, and recently viewed menu items. I should consider that localStorage stores data in the user's browser and should not be used for sensitive information.
+`localStorage` stores data in the browser so that it can remain available after a page refresh. In CampusEats, it is used to persist information such as cart data, orders, and recently viewed menu items. I should consider that `localStorage` stores data in the user's browser and should not be used for sensitive information.
 
 **5. What does the Recently Viewed feature do?**
 
-The Recently Viewed feature keeps track of menu items that a user has viewed and displays them on the home page. In my implementation, the custom Hook stores the items in localStorage, removes duplicate entries, and keeps up to five recent items.
+The Recently Viewed feature keeps track of menu items that a user has viewed and displays them on the home page. In my implementation, the custom Hook stores the items in `localStorage`, removes duplicate entries, and keeps up to five recent items.
 
 **My reflection**
 
-In Week 4, I learned how custom Hooks, Context, routing, and localStorage can work together to organize a larger React application. I implemented the Recently Viewed feature using a custom Hook and localStorage, while React Router supports navigation between the application pages. I also learned to test navigation and styling in the browser, because a component can render correctly but still need adjustments to its behaviour or appearance.
+In Week 4, I learned how custom Hooks, Context, routing, and `localStorage` can work together to organize a larger React application. I implemented the Recently Viewed feature using a custom Hook and `localStorage`, while React Router supports navigation between the application pages. I also learned to test navigation and styling in the browser, because a component can render correctly but still need adjustments to its behaviour or appearance.
+
+---
 
 ## Week 5: Firebase Authentication and Protected Routes
 
@@ -108,11 +116,13 @@ Protected Routes prevent guests from accessing pages that require authentication
 
 **4. Why should cart and order data be stored separately for each user?**
 
-Using a separate localStorage key based on each user's Firebase UID prevents different users from sharing the same cart and order information. It also allows the same user to access their saved cart again after logging in.
+Using a separate `localStorage` key based on each user's Firebase UID prevents different users from sharing the same cart and order information. It also allows the same user to access their saved cart again after logging in.
 
 **My reflection**
 
-In Week 5, I learned how to integrate Firebase Authentication into CampusEats and manage user authentication using React Context. I implemented email and password registration, login, Google sign-in, and logout. I also used Protected Routes to restrict access to the Cart and Orders pages. During testing, I discovered that using a shared localStorage key could cause different users to share cart data. I improved the CartProvider by using separate storage keys based on each user's UID. This helped me understand the importance of managing user-specific data and testing authentication behaviour with different accounts.
+In Week 5, I learned how to integrate Firebase Authentication into CampusEats and manage user authentication using React Context. I implemented email and password registration, login, Google sign-in, and logout. I also used Protected Routes to restrict access to the Cart and Orders pages. During testing, I discovered that using a shared `localStorage` key could cause different users to share cart data. I improved the CartProvider by using separate storage keys based on each user's UID. This helped me understand the importance of managing user-specific data and testing authentication behaviour with different accounts.
+
+---
 
 ## Week 6: Cloud Firestore and Real-Time Data
 
@@ -126,7 +136,7 @@ The `orders` collection is a top-level collection because orders need to be mana
 
 **3. Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it? Paste that line.**
 
-My personal feature is Recently Viewed, which stores the user's recently viewed menu items in Firestore instead of localStorage. The data is stored in the path `recent/{uid}`, where the UID identifies the currently logged-in user. The document contains an `items` array that stores the recently viewed menu items and an `updatedAt` field that records when the data was updated. The feature uses `onSnapshot()` to listen for changes and update the Recently Viewed list automatically. The line of code that reads the data from Firestore is:
+My personal feature is Recently Viewed, which stores the user's recently viewed menu items in Firestore instead of `localStorage`. The data is stored in the path `recent/{uid}`, where the UID identifies the currently logged-in user. The document contains an `items` array that stores the recently viewed menu items and an `updatedAt` field that records when the data was updated. The feature uses `onSnapshot()` to listen for changes and update the Recently Viewed list automatically. The line of code that reads the data from Firestore is:
 
 ```js
 setRecentItems(data.items || [])
@@ -134,6 +144,40 @@ setRecentItems(data.items || [])
 
 This line reads the `items` array from the Firestore document and updates the Recently Viewed list displayed in the application.
 
+**My reflection**
+
+In Week 6, I learned how to integrate Cloud Firestore into CampusEats to store and retrieve vendors, menu items, orders, and Recently Viewed data. I used real-time listeners to keep the application updated whenever data changed. I also learned how to use `writeBatch()` to create orders and how to organize Firestore collections so that data can be queried more easily. Migrating Recently Viewed from `localStorage` to Firestore helped me understand how cloud storage can synchronize data across different browsers and devices.
+
+---
+
+## Week 7: Roles, Security Rules and Cloud Storage
+
+**1. Explain one Firestore Security Rule and how it works.**
+
+One of the Firestore Security Rules I implemented is the rule for the Recently Viewed feature:
+
+```js
+match /recent/{uid} {
+  allow read, write: if isUser(uid);
+}
+```
+
+This rule allows users to read and write data inside their own Recently Viewed document. The `isUser(uid)` function checks whether the authenticated user's UID matches the UID in the document path. If the UID matches, access is allowed. Otherwise, access is denied. This helps protect each user's Recently Viewed data from being accessed or modified by other users. I learned that Firestore Security Rules are important because they protect data at the database level instead of relying only on the frontend.
+
+**2. What can students, vendors, and admins read or write according to your security rules?**
+
+In my CampusEats application, students can read their own profiles, view approved vendors and menus, create their own orders, and manage their orders when they are still in the Received status. Vendors can manage their own menu items and update the status of orders assigned to them. Admins have additional permissions to manage user profiles, approve or reject vendor applications, and access administrative functions. These permissions are controlled using Firestore Security Rules and role-based access control. I learned that different users should have different permissions depending on their responsibilities in the system.
+
+**3. Why is hiding vendor buttons in React not enough to protect menu prices, and what prevents students from changing them?**
+
+Hiding vendor buttons in React is not enough to protect menu prices because the frontend is only the user interface. A user could potentially manipulate the application or send requests directly to the database without using the normal buttons. Firestore Security Rules provide another layer of protection by checking whether the authenticated user is authorized to perform the requested action. In my project, menu write access is restricted to the vendor who owns the vendor account or an admin. This prevents students from directly modifying menu data even if they try to bypass the frontend. I learned that security must be enforced at the database level instead of relying only on frontend restrictions.
+
+**My reflection**
+
+In Week 7, I learned how to implement role-based access control and manage different permissions for students, vendors, and admins. I developed vendor application and admin approval features, vendor dashboards, menu management, and shop profile editing. I also learned how Firestore Security Rules protect user profiles, vendor data, menus, orders, and Recently Viewed data. Testing the different roles helped me understand how permissions affect the application behaviour. This week taught me that building a functional application is not only about creating features but also about protecting data and ensuring that users can only perform actions they are authorized to do.
+
+---
+
 ## Overall Reflection
 
-Across Weeks 1 to 6, I progressed from understanding basic React components to developing a multi-page CampusEats application with shared state, browser storage, Firebase Authentication, and Cloud Firestore. I learned how to organize code using reusable components and custom Hooks, manage application data through Context, and protect pages that require users to sign in. I also gained experience in storing and retrieving data from Firestore, using real-time listeners to update the application automatically, and managing orders with features such as changing pickup times and cancelling orders. One important lesson was understanding how to separate user data using their Firebase UID and how to synchronize features such as Recently Viewed across different browsers. I also learned that AI suggestions should not be copied blindly. I need to compare them with the assignment requirements, check the actual project code, run the application, and test the features in the browser.
+Across Weeks 1 to 7, I progressed from understanding basic React components to developing a multi-page CampusEats application with shared state, browser

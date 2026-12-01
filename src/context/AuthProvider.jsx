@@ -13,19 +13,55 @@ import {
 
 import { auth } from '../firebase.js'
 import { AuthContext } from './auth-context.js'
+import {
+  ensureUserProfile,
+  subscribeToProfile,
+} from '../services/users.js'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
 
   // Listen for authentication changes
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    let stopProfile = () => {}
+
+    const stopAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      stopProfile()
       setUser(firebaseUser)
-      setLoading(false)
+
+      if (!firebaseUser) {
+        setProfile(null)
+        setLoading(false)
+        return
+      }
+
+      setLoading(true)
+
+      try {
+        await ensureUserProfile(firebaseUser)
+      } catch (err) {
+        console.error('Failed to create user profile:', err)
+      }
+
+      stopProfile = subscribeToProfile(
+        firebaseUser.uid,
+        (p) => {
+          setProfile(p)
+          setLoading(false)
+        },
+        (err) => {
+          console.error('Profile listener error:', err)
+          setLoading(false)
+        }
+      )
     })
 
-    return unsubscribe
+    return () => {
+      stopAuth()
+      stopProfile()
+    }
   }, [])
 
   // Register a new user
@@ -39,6 +75,8 @@ export function AuthProvider({ children }) {
     await updateProfile(credential.user, {
       displayName: name,
     })
+
+    await ensureUserProfile(credential.user, name)
 
     setUser(credential.user)
   }
@@ -62,8 +100,13 @@ export function AuthProvider({ children }) {
     await signOut(auth)
   }
 
+  // Get the user's role from their Firestore profile
+  const role = profile?.role ?? null
+
   const value = {
     user,
+    profile,
+    role,
     loading,
     register,
     login,
