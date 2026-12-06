@@ -6,42 +6,54 @@ import {
 } from '../services/vendors.js'
 
 export function useVendor(vendorId) {
-  const [vendor, setVendor] = useState(null)
-  const [menu, setMenu] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [result, setResult] = useState({
+    vendorId: null,
+    vendor: null,
+    menu: [],
+    loading: true,
+    error: null,
+  })
 
   useEffect(() => {
-    if (!vendorId) {
-      setLoading(false)
-      setVendor(null)
-      setMenu([])
-      return
-    }
-
-    setLoading(true)
-    setError(null)
+    if (!vendorId) return
 
     const stopVendor = subscribeToVendor(
       vendorId,
       (data) => {
-        setVendor(data)
-        setLoading(false)
+        setResult((previous) => ({
+          ...previous,
+          vendorId,
+          vendor: data,
+          loading: false,
+          error: null,
+        }))
       },
       (err) => {
-        setError(err.message)
-        setLoading(false)
+        setResult((previous) => ({
+          ...previous,
+          vendorId,
+          loading: false,
+          error: err.message,
+        }))
       }
     )
 
     const stopMenu = subscribeToMenu(
       vendorId,
       (data) => {
-        setMenu(data)
+        setResult((previous) => ({
+          ...previous,
+          vendorId,
+          menu: data,
+        }))
       },
       (err) => {
-        setError(err.message)
-        setLoading(false)
+        setResult((previous) => ({
+          ...previous,
+          vendorId,
+          loading: false,
+          error: err.message,
+        }))
       }
     )
 
@@ -51,5 +63,30 @@ export function useVendor(vendorId) {
     }
   }, [vendorId])
 
-  return { vendor, menu, loading, error }
+  // Return empty data when no vendor is selected.
+  if (!vendorId) {
+    return {
+      vendor: null,
+      menu: [],
+      loading: false,
+      error: null,
+    }
+  }
+
+  // Prevent displaying data from a previous vendor.
+  if (result.vendorId !== vendorId) {
+    return {
+      vendor: null,
+      menu: [],
+      loading: true,
+      error: null,
+    }
+  }
+
+  return {
+    vendor: result.vendor,
+    menu: result.menu,
+    loading: result.loading,
+    error: result.error,
+  }
 }

@@ -3,23 +3,32 @@ import { useEffect, useState } from 'react'
 import { subscribeToVendors } from '../services/vendors.js'
 
 export function useVendors() {
-  const [vendors, setVendors] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [result, setResult] = useState({
+    reloadKey: 0,
+    vendors: [],
+    loading: true,
+    error: null,
+  })
+
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    setLoading(true)
-    setError(null)
-
     const stop = subscribeToVendors(
       (data) => {
-        setVendors(data)
-        setLoading(false)
+        setResult({
+          reloadKey,
+          vendors: data,
+          loading: false,
+          error: null,
+        })
       },
       (err) => {
-        setError(err.message)
-        setLoading(false)
+        setResult({
+          reloadKey,
+          vendors: [],
+          loading: false,
+          error: err.message,
+        })
       }
     )
 
@@ -30,5 +39,12 @@ export function useVendors() {
     setReloadKey((current) => current + 1)
   }
 
-  return { vendors, loading, error, reload }
+  const isCurrent = result.reloadKey === reloadKey
+
+  return {
+    vendors: isCurrent ? result.vendors : [],
+    loading: !isCurrent || result.loading,
+    error: isCurrent ? result.error : null,
+    reload,
+  }
 }

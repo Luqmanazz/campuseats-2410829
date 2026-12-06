@@ -5,35 +5,61 @@ import { subscribeToMyOrders } from '../services/orders.js'
 
 export function useMyOrders() {
   const { user } = useAuth()
+  const uid = user?.uid
 
-  const [orders, setOrders] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [result, setResult] = useState({
+    uid: null,
+    orders: [],
+    loading: true,
+    error: null,
+  })
 
   useEffect(() => {
-    if (!user?.uid) {
-      setOrders([])
-      setLoading(false)
-      return
-    }
-
-    setLoading(true)
-    setError(null)
+    if (!uid) return
 
     const stop = subscribeToMyOrders(
-      user.uid,
+      uid,
       (data) => {
-        setOrders(data)
-        setLoading(false)
+        setResult({
+          uid,
+          orders: data,
+          loading: false,
+          error: null,
+        })
       },
       (err) => {
-        setError(err.message)
-        setLoading(false)
+        setResult({
+          uid,
+          orders: [],
+          loading: false,
+          error: err.message,
+        })
       }
     )
 
     return () => stop()
-  }, [user?.uid])
+  }, [uid])
 
-  return { orders, loading, error }
+  // Avoid displaying data belonging to another user.
+  if (!uid) {
+    return {
+      orders: [],
+      loading: false,
+      error: null,
+    }
+  }
+
+  if (result.uid !== uid) {
+    return {
+      orders: [],
+      loading: true,
+      error: null,
+    }
+  }
+
+  return {
+    orders: result.orders,
+    loading: result.loading,
+    error: result.error,
+  }
 }

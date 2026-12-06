@@ -25,7 +25,7 @@ export function useLocalStorage(key, initialValue) {
       ? stored.value
       : readStorage(key, initialValue)
 
-  // Update the state for the current storage key.
+  // Update state for the current storage key.
   const setValue = useCallback((newValue) => {
     setStored((previous) => {
       const currentValue =
@@ -45,23 +45,16 @@ export function useLocalStorage(key, initialValue) {
     })
   }, [key, initialValue])
 
-  // Reload data whenever the storage key changes.
+  // Save the current value to localStorage.
   useEffect(() => {
-    if (stored.key !== key) {
-      setStored({
-        key,
-        value: readStorage(key, initialValue),
-      })
-      return
-    }
+    if (stored.key !== key) return
 
-    // Save the current value to localStorage.
     try {
       localStorage.setItem(key, JSON.stringify(stored.value))
     } catch (error) {
       console.error('Failed to save to localStorage:', error)
     }
-  }, [key, stored, initialValue])
+  }, [key, stored])
 
   return [value, setValue]
 }

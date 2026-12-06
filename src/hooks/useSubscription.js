@@ -1,36 +1,65 @@
 
 import { useEffect, useState } from 'react'
 
+// Compare subscription dependencies.
+function sameDeps(previous, current) {
+  return (
+    previous.length === current.length &&
+    previous.every((value, index) => value === current[index])
+  )
+}
+
 // One hook for any "subscribeTo…" service function.
 // deps = the arguments it needs.
 export function useSubscription(subscribe, deps, initial = null) {
-  const [data, setData] = useState(initial)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [result, setResult] = useState(() => ({
+    deps,
+    data: initial,
+    loading: true,
+    error: null,
+  }))
+
+  const hasValidDeps = deps.every((value) => value != null)
+  const isCurrent = sameDeps(result.deps, deps)
 
   useEffect(() => {
-    if (deps.some((d) => d == null)) {
-      setLoading(false)
-      return
-    }
-
-    setLoading(true)
-    setError(null)
+    if (!hasValidDeps) return
 
     const unsubscribe = subscribe(
       ...deps,
       (value) => {
-        setData(value)
-        setLoading(false)
+        setResult({
+          deps,
+          data: value,
+          loading: false,
+          error: null,
+        })
       },
       (err) => {
-        setError(err.message)
-        setLoading(false)
+        setResult({
+          deps,
+          data: initial,
+          loading: false,
+          error: err.message,
+        })
       }
     )
 
     return unsubscribe
-  }, deps)
 
-  return { data, loading, error }
+    // Dependencies are supplied by each useSubscription caller.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subscribe, ...deps])
+
+  return {
+    data: hasValidDeps
+      ? isCurrent
+        ? result.data
+        : initial
+      : initial,
+    loading: hasValidDeps
+      ? !isCurrent || result.loading
+      : false,
+    error: isCurrent ? result.error : null,
+  }
 }

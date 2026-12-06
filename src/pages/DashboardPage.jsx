@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { useSubscription } from '../hooks/useSubscription.js'
@@ -22,6 +22,7 @@ function DashboardPage() {
   )
 
   const [editingProfile, setEditingProfile] = useState(false)
+
   const [profileValues, setProfileValues] = useState({
     name: '',
     location: '',
@@ -31,17 +32,6 @@ function DashboardPage() {
   const [profileMessage, setProfileMessage] = useState('')
   const [profileError, setProfileError] = useState('')
   const [savingProfile, setSavingProfile] = useState(false)
-
-  // Load vendor details into the edit form
-  useEffect(() => {
-    if (!vendor) return
-
-    setProfileValues({
-      name: vendor.name ?? '',
-      location: vendor.location ?? '',
-      openHours: vendor.openHours ?? '',
-    })
-  }, [vendor])
 
   if (loading) return <Loading />
 
@@ -121,6 +111,12 @@ function DashboardPage() {
               type="button"
               className="btn btn-small"
               onClick={() => {
+                setProfileValues({
+                  name: vendor.name ?? '',
+                  location: vendor.location ?? '',
+                  openHours: vendor.openHours ?? '',
+                })
+
                 setEditingProfile(true)
                 setProfileMessage('')
                 setProfileError('')

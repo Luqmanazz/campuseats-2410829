@@ -1,5 +1,5 @@
 
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -15,7 +15,7 @@ export function CartProvider({ children }) {
   const [cart, setCart] = useLocalStorage(cartKey, [])
 
   // Add product to cart.
-  function addToCart(item) {
+  const addToCart = useCallback((item) => {
     setCart((previousCart) => {
       const existingItem = previousCart.find(
         (line) => line.item.id === item.id
@@ -31,10 +31,10 @@ export function CartProvider({ children }) {
 
       return [...previousCart, { item, qty: 1 }]
     })
-  }
+  }, [setCart])
 
   // Change product quantity.
-  function changeQty(itemId, delta) {
+  const changeQty = useCallback((itemId, delta) => {
     setCart((previousCart) =>
       previousCart
         .map((line) =>
@@ -44,34 +44,33 @@ export function CartProvider({ children }) {
         )
         .filter((line) => line.qty > 0)
     )
-  }
+  }, [setCart])
 
   // Remove product from cart.
-  function removeFromCart(itemId) {
+  const removeFromCart = useCallback((itemId) => {
     setCart((previousCart) =>
       previousCart.filter((line) => line.item.id !== itemId)
     )
-  }
+  }, [setCart])
 
   // Clear cart after successful order placement.
-  function clearCart() {
+  const clearCart = useCallback(() => {
     setCart([])
-  }
+  }, [setCart])
 
-  // Calculate total quantity.
-  const count = cart.reduce(
-    (sum, line) => sum + line.qty,
-    0
-  )
+  // Calculate cart values and memoize the context object.
+  const contextValue = useMemo(() => {
+    const count = cart.reduce(
+      (sum, line) => sum + line.qty,
+      0
+    )
 
-  // Calculate total price.
-  const total = cart.reduce(
-    (sum, line) => sum + line.item.price * line.qty,
-    0
-  )
+    const total = cart.reduce(
+      (sum, line) => sum + line.item.price * line.qty,
+      0
+    )
 
-  const contextValue = useMemo(
-    () => ({
+    return {
       cart: user ? cart : [],
       count: user ? count : 0,
       total: user ? total : 0,
@@ -79,9 +78,15 @@ export function CartProvider({ children }) {
       changeQty,
       removeFromCart,
       clearCart,
-    }),
-    [user, cart, count, total]
-  )
+    }
+  }, [
+    user,
+    cart,
+    addToCart,
+    changeQty,
+    removeFromCart,
+    clearCart,
+  ])
 
   // Wait for Firebase authentication.
   if (loading) {

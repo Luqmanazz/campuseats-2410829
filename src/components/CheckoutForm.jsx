@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { validateCheckout } from '../validation.js'
 
 // List of available Mahallah options.
 const MAHALLAHS = [
@@ -12,30 +13,6 @@ const MAHALLAHS = [
   'Uthman',
   'Zubair',
 ]
-
-// Validate checkout form values.
-function validate(values) {
-  const errors = {}
-
-  if (values.name.trim().length < 3) {
-    errors.name = 'Enter your name (at least 3 characters).'
-  }
-
-  if (!values.mahallah) {
-    errors.mahallah = 'Please select your mahallah.'
-  }
-
-  if (
-    !values.pickupTime ||
-    values.pickupTime < '07:00' ||
-    values.pickupTime > '22:00'
-  ) {
-    errors.pickupTime =
-      'Choose a pickup time between 07:00 and 22:00.'
-  }
-
-  return errors
-}
 
 function CheckoutForm({ defaultName = '', onPlaceOrder }) {
   const [values, setValues] = useState({
@@ -63,7 +40,7 @@ function CheckoutForm({ defaultName = '', onPlaceOrder }) {
 
     if (submitting) return
 
-    const foundErrors = validate(values)
+    const foundErrors = validateCheckout(values)
     setErrors(foundErrors)
 
     if (Object.keys(foundErrors).length === 0) {

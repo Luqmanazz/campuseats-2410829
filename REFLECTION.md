@@ -178,6 +178,24 @@ In Week 7, I learned how to implement role-based access control and manage diffe
 
 ---
 
+## Week 8: Performance, Testing and Firebase Hosting
+
+**1. List your tests (at least 3). For each: what it checks, and what bug it would catch.**
+
+I created four test files with a total of 11 passing tests using Vitest and React Testing Library. The checkout validation tests check whether the student's name, Mahallah, and pickup time are valid before an order is submitted. These tests can catch bugs where incomplete or invalid checkout information is accepted. The MenuItemCard tests check whether menu details are displayed correctly, the Add to Cart button works, and unavailable items cannot be added. The ProtectedRoute tests verify that guest users are redirected to the login page while authenticated users can access protected pages. Finally, the Recently Viewed tests check duplicate removal, newest-first ordering, and the maximum limit of five items. These tests help identify errors in important application features before deployment.
+
+**2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.**
+
+I deployed my CampusEats application using Firebase Hosting under my own Firebase project, `campuseats-2410829`. First, I configured Firebase Hosting and selected the `dist` folder as the public directory. I enabled the single-page application rewrite in `firebase.json` so that React Router pages can load directly through their URLs. I also included the Firestore Security Rules configuration in the Firebase configuration file. After completing the setup, I ran `npm run deploy` to build and deploy the application and Firestore rules. My live website is https://campuseats-2410829.web.app. One important deployment issue I needed to address was direct access to routes such as `/orders`; I configured the SPA rewrite to direct these requests to `index.html` to prevent refresh-related 404 errors.
+
+**3. One decision from Weeks 5–8 you would make differently now, and why.**
+
+One decision I would make differently is how I planned and structured my Recently Viewed feature during the earlier weeks. Initially, the feature used `localStorage` before I migrated it to Cloud Firestore to support user-specific data and real-time updates. Looking back, I would plan the data structure and storage approach more carefully from the beginning. I would also separate the feature's main logic into a pure JavaScript function earlier instead of keeping the logic inside the custom Hook. This would make the feature easier to maintain, reuse, and test. Through this experience, I learned that good planning and separating application logic from Firebase operations can make software development more manageable.
+
+**My reflection**
+
+In Week 8, I learned how to improve React application performance, write automated tests, and deploy a web application using Firebase Hosting. I applied `React.memo`, `useCallback`, and `useMemo` to optimise components and functions, and used lazy loading to separate selected pages into different JavaScript chunks. I also configured Vitest and React Testing Library and created tests for checkout validation, MenuItemCard, ProtectedRoute, and my Recently Viewed feature. Separating the Recently Viewed logic into a pure JavaScript function made it easier to test important requirements such as duplicate removal, newest-first ordering, and keeping a maximum of five items. Finally, I deployed CampusEats to Firebase Hosting. This week helped me understand that developing a web application involves not only implementing features but also improving performance, testing functionality, and making the application accessible online.
+
 ## Overall Reflection
 
-Across Weeks 1 to 7, I progressed from understanding basic React components to developing a multi-page CampusEats application with shared state, browser
+Across Weeks 1 to 8, I progressed from understanding basic React components to developing a multi-page CampusEats application with shared state, Firebase Authentication, Cloud Firestore, and role-based access control. I learned how to build reusable components, manage application data, handle user authentication, and protect information using Firestore Security Rules. I also developed my personal Recently Viewed feature and improved it to support user-specific cloud storage and real-time updates. During Week 8, I gained experience in performance optimisation, automated testing, and Firebase Hosting deployment. Throughout the development process, I faced challenges involving component structure, data persistence, authentication, and testing, but I learned to identify problems, review my code, and test changes before proceeding. Overall, this course improved my understanding of React and Firebase and gave me practical experience in developing, testing, and deploying a complete web application.

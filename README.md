@@ -1,3 +1,4 @@
+
 # CampusEats – Campus Food Ordering System
 
 ## 1. Project Overview
@@ -6,16 +7,21 @@ CampusEats is a web-based food ordering application developed using React. It al
 
 The application aims to provide a convenient and user-friendly food ordering experience for students within the campus environment.
 
+**Live Website:** https://campuseats-2410829.web.app
+
 ## 2. Main Features
 
+- **User Authentication:** Register and log in using Firebase Authentication.
 - **Vendor Listing:** Browse available food vendors.
 - **Vendor Menu:** View food items, descriptions, prices, and availability.
 - **Menu Search:** Search for food items by name, description, or category.
 - **Shopping Cart:** Add, remove, and update food item quantities.
-- **Checkout:** Submit orders through the checkout form.
+- **Checkout:** Submit orders through the checkout form with input validation.
 - **Order History:** View previously placed orders.
-- **Recently Viewed:** Revisit up to five recently viewed menu items.
-- **Data Persistence:** Store cart, order history, and recently viewed items using browser localStorage.
+- **Recently Viewed:** Revisit up to five recently viewed menu items, with duplicate removal and newest-first ordering.
+- **Data Persistence:** Store cart data using browser localStorage and Recently Viewed data using Cloud Firestore.
+- **Performance Optimisation:** Use React memoization and lazy loading to improve application performance.
+- **Automated Testing:** Use Vitest and React Testing Library to test application functionality.
 
 ## 3. Technologies Used
 
@@ -23,6 +29,11 @@ The application aims to provide a convenient and user-friendly food ordering exp
 - JavaScript
 - React Router
 - Vite
+- Firebase Authentication
+- Cloud Firestore
+- Firebase Hosting
+- Vitest
+- React Testing Library
 - HTML and CSS
 - Browser localStorage
 
@@ -48,18 +59,32 @@ To run CampusEats locally:
    npm install
    ```
 
-4. Start the development server:
+4. Configure your Firebase environment variables in `.env.local`.
+
+5. Start the development server:
 
    ```bash
    npm run dev
    ```
 
-5. Open the local URL displayed in the terminal.
+6. Open the local URL displayed in the terminal.
+
+To run automated tests:
+
+```bash
+npm run test:run
+```
 
 To create a production build:
 
 ```bash
 npm run build
+```
+
+To deploy the application to Firebase:
+
+```bash
+npm run deploy
 ```
 
 ## 5. My Own Shop
@@ -98,5 +123,6 @@ The following vendors use shop and menu data contributed by other students. Cred
 - **Course:** BICS 3301 – Cross Platform Software Development
 - **Project:** CampusEats
 - **Student Matric Number:** 2410829
-- **Milestone:** M1 – React
+- **Milestone:** M2 – Performance, Testing and Firebase Hosting
 - **GitHub Repository:** https://github.com/Luqmanazz/campuseats-2410829
+- **Live Website:** https://campuseats-2410829.web.app
