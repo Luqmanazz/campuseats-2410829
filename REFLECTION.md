@@ -88,15 +88,15 @@ React Router allows users to navigate between different pages or views in a Reac
 
 **4. What is the purpose of `localStorage`, and what should I consider when using it?**
 
-`localStorage` stores data in the browser so that it can remain available after a page refresh. In CampusEats, it is used to persist information such as cart data, orders, and recently viewed menu items. I should consider that `localStorage` stores data in the user's browser and should not be used for sensitive information.
+`localStorage` stores data in the browser so that it can remain available after a page refresh. In CampusEats, it is used to persist information such as cart data and orders. I should consider that `localStorage` stores data in the user's browser and should not be used for sensitive information.
 
 **5. What does the Recently Viewed feature do?**
 
-The Recently Viewed feature keeps track of menu items that a user has viewed and displays them on the home page. In my implementation, the custom Hook stores the items in `localStorage`, removes duplicate entries, and keeps up to five recent items.
+The Recently Viewed feature keeps track of menu items that a user has viewed and displays them on the home page. In my initial implementation, the custom Hook stored the items in `localStorage`, removed duplicate entries, and kept up to five recent items.
 
 **My reflection**
 
-In Week 4, I learned how custom Hooks, Context, routing, and `localStorage` can work together to organize a larger React application. I implemented the Recently Viewed feature using a custom Hook and `localStorage`, while React Router supports navigation between the application pages. I also learned to test navigation and styling in the browser, because a component can render correctly but still need adjustments to its behaviour or appearance.
+In Week 4, I learned how custom Hooks, Context, routing, and `localStorage` can work together to organize a larger React application. I initially implemented the Recently Viewed feature using a custom Hook and `localStorage`, while React Router supported navigation between the application pages. I also learned to test navigation and styling in the browser, because a component can render correctly but still need adjustments to its behaviour or appearance.
 
 ---
 
@@ -166,7 +166,7 @@ This rule allows users to read and write data inside their own Recently Viewed d
 
 **2. What can students, vendors, and admins read or write according to your security rules?**
 
-In my CampusEats application, students can read their own profiles, view approved vendors and menus, create their own orders, and manage their orders when they are still in the Received status. Vendors can manage their own menu items and update the status of orders assigned to them. Admins have additional permissions to manage user profiles, approve or reject vendor applications, and access administrative functions. These permissions are controlled using Firestore Security Rules and role-based access control. I learned that different users should have different permissions depending on their responsibilities in the system.
+In my CampusEats application, students can read their own profiles, view approved vendors and menu items, create their own orders, and manage their orders according to the allowed conditions. Vendors can manage their own menu items and update the status of orders assigned to them. Admins have additional permissions to manage user profiles, approve or reject vendor applications, manage vendor information, and read order records. However, access to Recently Viewed data is restricted to the individual user who owns the document. These permissions are enforced through Firestore Security Rules using authentication, document ownership, and role-based access control. This ensures that users can only perform actions permitted by their roles.
 
 **3. Why is hiding vendor buttons in React not enough to protect menu prices, and what prevents students from changing them?**
 
@@ -195,6 +195,8 @@ One decision I would make differently is how I planned and structured my Recentl
 **My reflection**
 
 In Week 8, I learned how to improve React application performance, write automated tests, and deploy a web application using Firebase Hosting. I applied `React.memo`, `useCallback`, and `useMemo` to optimise components and functions, and used lazy loading to separate selected pages into different JavaScript chunks. I also configured Vitest and React Testing Library and created tests for checkout validation, MenuItemCard, ProtectedRoute, and my Recently Viewed feature. Separating the Recently Viewed logic into a pure JavaScript function made it easier to test important requirements such as duplicate removal, newest-first ordering, and keeping a maximum of five items. Finally, I deployed CampusEats to Firebase Hosting. This week helped me understand that developing a web application involves not only implementing features but also improving performance, testing functionality, and making the application accessible online.
+
+---
 
 ## Overall Reflection
 
