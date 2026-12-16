@@ -11,6 +11,7 @@ import {
   deleteDoc,
   writeBatch,
   serverTimestamp,
+  getDocs,
 } from 'firebase/firestore'
 
 import { db } from '../firebase.js'
@@ -135,6 +136,41 @@ export async function rejectVendorApplication(vendor) {
   )
 }
 
+// Admin deletes a vendor and its menu items
+export async function deleteVendor(vendor) {
+  const batch = writeBatch(db)
+
+  // Get all menu items belonging to this vendor
+  const menuRef = collection(
+    db,
+    'vendors',
+    vendor.id,
+    'menu'
+  )
+
+  const menuSnapshot = await getDocs(menuRef)
+
+  // Delete all menu items
+  menuSnapshot.docs.forEach((menuItem) => {
+    batch.delete(menuItem.ref)
+  })
+
+  // Delete the vendor document
+  batch.delete(doc(db, 'vendors', vendor.id))
+
+  // Change the owner's role back to student
+  // Demo vendors may have ownerUid set to null
+  if (vendor.ownerUid) {
+    batch.update(
+      doc(db, 'users', vendor.ownerUid),
+      { role: 'student' }
+    )
+  }
+
+  // Commit all deletion and update operations
+  await batch.commit()
+}
+
 // Vendor opens or closes their shop
 export const setVendorOpen = (vendorId, isOpen) =>
   updateDoc(
@@ -142,7 +178,7 @@ export const setVendorOpen = (vendorId, isOpen) =>
     { isOpen }
   )
 
-// Update vendor shop profile (NEW)
+// Update vendor shop profile
 export function updateVendorProfile(vendorId, details) {
   return updateDoc(
     doc(db, 'vendors', vendorId),
